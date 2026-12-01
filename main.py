@@ -38,7 +38,7 @@ def representar_tutor(tutor):
 @app.get("/pets")
 def listar_pets():
     """ Lista todos os pets"""
-    sql = "SELECT id, nome, especies, tutorId FROM pets ORDER BY id"
+    sql = "SELECT id, nome, especie, tutorId FROM pets ORDER BY id"
     pets = executar_sql(sql)
 
     return {
@@ -48,7 +48,7 @@ def listar_pets():
 @app.get("/pets/{pet_id}")
 def consultar_pet(pet_id: int = Path(gt=0)):
     """ Exibe pet pelo id """
-    sql = "SELECT id, nome, especies, tutorId FROM pets WHERE id = %s"
+    sql = "SELECT id, nome, especie, tutorId FROM pets WHERE id = %s"
     parametros = (pet_id,)
     pet = executar_sql(sql, parametros)
 
