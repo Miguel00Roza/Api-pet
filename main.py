@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import FastAPI, HTTPException, Path, Query, Request, Response
+from fastapi import FastAPI, Request, HTTPException, Path
 from fastapi.responses import JSONResponse
 from mysql.connector import Error as MySQLError
 
@@ -25,12 +25,11 @@ def representar_pet(pet):
         "tutorId": pet["tutorId"]
     }
 
-def representar_tutores(pet):
+def representar_tutor(tutor):
     return {
-        "id": pet["id"],
-        "nome": pet["nome"],
-        "especie": pet["especie"],
-        "tutorId": pet["tutorId"]
+        "id": tutor["id"],
+        "nome": tutor["nome"],
+        "telefone": tutor["telefone"]
     }
 
 
@@ -38,6 +37,7 @@ def representar_tutores(pet):
 
 @app.get("/pets")
 def listar_pets():
+    """ Lista todos os pets"""
     sql = "SELECT id, nome, especies, tutorId FROM pets ORDER BY id"
     pets = executar_sql(sql)
 
@@ -45,12 +45,43 @@ def listar_pets():
         "dados": [ representar_pet(pet) for pet in pets ]
     }
 
-@app.get("/pets")
-def listar_tutores():
-    sql = "SELECT id, nome, especies, tutorId FROM pets ORDER BY id"
-    pets = executar_sql(sql)
+@app.get("/pets/{pet_id}")
+def consultar_pet(pet_id: int = Path(gt=0)):
+    """ Exibe pet pelo id """
+    sql = "SELECT id, nome, especies, tutorId FROM pets WHERE id = %s"
+    parametros = (pet_id,)
+    pet = executar_sql(sql, parametros)
+
+    if not pet:
+        raise HTTPException(status_code=404, detail="Pet não encontrado")
 
     return {
-        "dados": [ representar_pet(pet) for pet in pets ]
+        "dados": representar_pet(pet[0])
+    }
+
+# ------------------------------------
+
+@app.get("/tutores")
+def listar_tutores():
+    """ Lista todos os tutores """
+    sql = "SELECT id, nome, telefone FROM tutores ORDER BY id"
+    tutores = executar_sql(sql)
+
+    return {
+        "dados": [ representar_tutor(tutor) for tutor in tutores ]
+    }
+
+@app.get("/tutores/{tutor_id}")
+def consultar_tutor(tutor_id: int = Path(gt=0)):
+    """ Exibe tutor pelo id """
+    sql = "SELECT id, nome, telefone FROM tutores WHERE id = %s"
+    parametros = (tutor_id,)
+    tutor = executar_sql(sql, parametros)
+
+    if not tutor:
+        raise HTTPException(status_code=404, detail="Tutor não encontrado")
+
+    return {
+        "dados": representar_tutor(tutor[0])
     }
 
